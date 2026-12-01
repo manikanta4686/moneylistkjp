@@ -14,7 +14,7 @@ button{cursor:pointer}button:disabled{opacity:.4}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 .m{display:flex;flex-direction:column;align-items:center;line-height:1.25}
 .m b{font-size:1.05rem}.m.on{background:#1b7a3d;border-color:#1b7a3d;color:#fff}
-#msg{color:#a32020;font-weight:600}[hidden]{display:none!important}
+#msg{color:#a32020;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -71,7 +71,7 @@ async function load(){const user=me;
 const m=await db.from('members').select('user_id,name');if(user!==me)return;
 if(m.error){$('msg').textContent='Could not load data. Check the setup and your connection, then refresh.';return}
 members=Object.fromEntries(m.data.map(x=>[x.user_id,x.name]));
-if(!members[me]){$('msg').textContent='This account is not on the collaborator list.';await db.auth.signOut({scope:'local'});return}
+if(!members[me]){$('msg').textContent='This account is not on the collaborator list.\nProject: '+new URL(SUPABASE_URL).hostname.split('.')[0]+'\nRun this in that project\'s SQL Editor, then sign in again:\n\ninsert into public.members (user_id, name) values (\''+me+'\', \'Team member\') on conflict (user_id) do nothing;';await db.auth.signOut({scope:'local'});return}
 // Supabase returns at most 1000 rows per request
 for(let from=0;;from+=1000){const{data,error}=await db.from('marks').select('*').order('serial').range(from,from+999);
 if(user!==me)return;if(error){$('msg').textContent='Could not load statuses. Refresh to try again.';return}
